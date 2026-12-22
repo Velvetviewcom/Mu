@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b3d"><link rel="manifest" href="manifest.webmanifest">
+<title>My AI Assistant</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#203b70,#081326 65%);font-family:system-ui,sans-serif;color:#f5f7ff}main{max-width:650px;margin:auto;padding:22px 16px 45px}.head{display:flex;gap:13px;align-items:center;margin:8px 0 20px}.logo{width:58px;height:58px;border-radius:18px;background:#2c4c8b;display:grid;place-items:center;font-size:30px}.muted{color:#aebedb;font-size:13px}.card{background:#142340eF;border:1px solid #344a73;border-radius:22px;padding:18px;margin:13px 0}.center{text-align:center}.mic{width:104px;height:104px;border:0;border-radius:50%;font-size:38px;background:linear-gradient(145deg,#91aaff,#526fe8);color:white}.mic.on{background:#d94f6c;animation:pulse 1.1s infinite}@keyframes pulse{50%{box-shadow:0 0 0 13px #d94f6c30}}button{border:0;border-radius:13px;padding:12px 14px;background:#36558f;color:#fff;font-size:14px;font-weight:650}button.secondary{background:#293b5c}button:disabled{opacity:.55}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1}.status{min-height:25px;margin:13px 0;color:#d2ddf4}.box{background:#0b1730;border-radius:14px;padding:13px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:48px}.input{width:100%;padding:14px;background:#0b1730;color:white;border:1px solid #42577d;border-radius:12px;font-size:16px}h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 12px}.chat{display:grid;gap:8px;max-height:300px;overflow:auto}.bubble{background:#0b1730;border-radius:13px;padding:11px;white-space:pre-wrap}.user{background:#2a4678}.note{font-size:12px;line-height:1.55;color:#afbdd5}.good{color:#8ee0b1}.warn{color:#ffd28c}.foot{text-align:center;color:#91a3c4;font-size:12px}
+</style></head>
+<body><main>
+<header class="head"><div class="logo">🤖</div><div><h1>My AI Assistant</h1><div class="muted">বাংলা + English · Personal voice assistant</div></div></header>
+<section class="card center"><div class="muted">VOICE CONTROL</div><div style="height:14px"></div><button id="mic" class="mic">🎙</button><div id="status" class="status">প্রথমে Microphone Allow চাপুন।</div>
+<div class="row"><button id="permission">🎤 Microphone Allow</button><button id="lang" class="secondary">ভাষা: বাংলা</button></div><div style="height:8px"></div><button id="stop" class="secondary" style="width:100%">🔇 Voice বন্ধ</button>
+<p class="note">মাইক্রোফোন অনুমতি শুধু HTTPS ওয়েবসাইটে বা localhost-এ কাজ করে। content:// ফাইল ভিউয়ারে ব্রাউজার অনুমতি দিতে নাও পারে।</p></section>
+<section class="card"><h2>তোমার নির্দেশ / Your command</h2><div id="heard" class="box">এখানে তোমার কথা দেখা যাবে…</div></section>
+<section class="card"><h2>AI Brain · Assistant Chat</h2><div id="chat" class="chat"><div class="bubble">হ্যালো! আমি তোমার Assistant Brain। প্রশ্ন করো অথবা ভয়েসে নির্দেশ দাও।</div></div><div style="height:10px"></div><input id="msg" class="input" placeholder="কিছু লিখুন / Type here"><div style="height:9px"></div><div class="row"><button id="send">পাঠান / Send</button><button id="read" class="secondary">🔊 উত্তর শুনুন</button></div><p class="note">এই সংস্করণে স্মার্ট লোকাল কমান্ড ও কথোপকথন আছে। ChatGPT/Gemini-এর মতো পূর্ণ অনলাইন AI Brain যুক্ত করতে নিরাপদ API backend লাগবে; API key সরাসরি HTML-এ রাখা নিরাপদ নয়।</p></section>
+<section class="card"><h2>Quick Actions</h2><div class="row"><button data-url="https://www.google.com">Google</button><button data-url="https://www.youtube.com">YouTube</button></div><div style="height:8px"></div><div class="row"><button data-url="https://web.whatsapp.com">WhatsApp Web</button><button data-url="https://www.facebook.com">Facebook</button></div></section>
+<div class="foot">My AI Assistant · Updated PWA</div></main>
+<script>
+const $=id=>document.getElementById(id);let lang='bn-BD',last='হ্যালো! কীভাবে সাহায্য করতে পারি?',rec=null;
+function say(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang=lang;speechSynthesis.speak(u)}
+function add(t,who='ai'){let e=document.createElement('div');e.className='bubble '+(who==='user'?'user':'');e.textContent=t;$('chat').append(e);$('chat').scrollTop=$('chat').scrollHeight}
+function answer(t){last=t;$('status').textContent=t;add(t);say(t)}
+async function allowMic(){try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('status').textContent='এই পেজে মাইক্রোফোন API নেই। HTTPS লিংক Chrome-এ খুলুন।';return}let stream=await navigator.mediaDevices.getUserMedia({audio:true});stream.getTracks().forEach(t=>t.stop());$('status').innerHTML='<span class="good">Microphone permission পাওয়া গেছে। এবার 🎙 চাপুন।</span>'}catch(e){$('status').textContent='Microphone permission হয়নি: '+e.name+'. Chrome Site settings থেকে Microphone Allow করুন।'}}
+function open(u){window.open(u,'_blank','noopener')}
+function brain(raw){let s=raw.toLowerCase().trim();$('heard').textContent=raw;add(raw,'user');
+if(/hello|hi\b|হ্যালো|আসসালামু|কেমন আছ/.test(s))answer('হ্যালো! আমি ভালো আছি। তোমাকে কীভাবে সাহায্য করতে পারি?');
+else if(/youtube/.test(s)){open('https://youtube.com');answer('YouTube খুলছি।')}
+else if(/whatsapp/.test(s)){open('https://web.whatsapp.com');answer('WhatsApp Web খুলছি।')}
+else if(/facebook/.test(s)){open('https://facebook.com');answer('Facebook খুলছি।')}
+else if(/google|search|সার্চ|খুঁজে/.test(s)){let q=raw.replace(/google|search|সার্চ|খুঁজে|করো|করতে চাই/ig,'').trim()||raw;open('https://google.com/search?q='+encodeURIComponent(q));answer('Google-এ খুঁজছি: '+q)}
+else if(/সময়|time/.test(s))answer('এখন সময় '+new Date().toLocaleTimeString());
+else if(/তারিখ|date/.test(s))answer('আজকের তারিখ '+new Date().toLocaleDateString());
+else if(/কি করতে পারো|কী করতে পারো|what can you do/.test(s))answer('আমি বাংলা ও ইংরেজি ভয়েস শুনতে, কথা বলে উত্তর দিতে, Google সার্চ করতে এবং YouTube, WhatsApp Web ও Facebook খুলতে পারি।');
+else if(/ধন্যবাদ|thank/.test(s))answer('তোমাকে স্বাগতম! আর কী সাহায্য লাগবে?');
+else answer('তোমার কথা বুঝেছি: “'+raw+'”। এই সংস্করণের লোকাল AI Brain সীমিত। নির্দিষ্ট কমান্ড বা Google-এ সার্চ করতে বলো।')}
+function listen(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('status').textContent='Speech Recognition সমর্থিত নয়। Android Chrome-এ HTTPS সাইট খুলে চেষ্টা করো।';return}rec=new SR();rec.lang=lang;rec.interimResults=false;rec.onstart=()=>{$('mic').classList.add('on');$('status').textContent='শুনছি…'};rec.onend=()=>$('mic').classList.remove('on');rec.onerror=e=>{$('mic').classList.remove('on');$('status').textContent='Voice error: '+e.error+'. Microphone Allow করে আবার চেষ্টা করো।'};rec.onresult=e=>brain(e.results[0][0].transcript);rec.start()}
+$('permission').onclick=allowMic;$('mic').onclick=listen;$('lang').onclick=()=>{lang=lang==='bn-BD'?'en-US':'bn-BD';$('lang').textContent=lang==='bn-BD'?'ভাষা: বাংলা':'Language: English'};$('stop').onclick=()=>{if(rec)rec.stop();speechSynthesis.cancel();$('status').textContent='Voice বন্ধ।'};$('send').onclick=()=>{let v=$('msg').value.trim();if(v){brain(v);$('msg').value=''}};$('msg').onkeydown=e=>{if(e.key==='Enter')$('send').click()};$('read').onclick=()=>say(last);document.querySelectorAll('[data-url]').forEach(b=>b.onclick=()=>open(b.dataset.url));
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
